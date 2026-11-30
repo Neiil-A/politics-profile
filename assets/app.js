@@ -11,3 +11,6 @@
     });
   });
 })();
+
+// Works as a phone app: the service worker keeps the last pages for reading offline.
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
