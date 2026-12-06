@@ -142,13 +142,19 @@
     G.modules.forEach(function (m, i) {
       var sec = document.getElementById("m-" + m.id);
       if (!sec) return;
-      var locked = !S.done[m.id] && i !== next;
-      sec.classList.toggle("locked", locked);
+      // Every module can always be read (user 2026-12-06: clarity); only the climbs go in order.
+      var ahead = !S.done[m.id] && i > next;
       sec.classList.toggle("done", !!S.done[m.id]);
-      var det = sec.querySelector("details");
-      if (det && locked) det.open = false;
       var slot = sec.querySelector(".climb");
-      if (slot) paintClimbStart(slot, m, i);
+      if (!slot) return;
+      if (ahead) {
+        slot.innerHTML = "";
+        slot.appendChild(el("h4", "", "Climb to rung " + (i + 2 <= G.modules.length ? i + 2 : "the top")));
+        slot.appendChild(el("p", "", "The climbs go in order: finish rung " + (next + 1) + " first. You can read this "
+                             + "module any time."));
+      } else {
+        paintClimbStart(slot, m, i);
+      }
     });
   }
 
@@ -261,19 +267,6 @@
     show();
   }
 
-  function guardLocked() {
-    G.modules.forEach(function (m, i) {
-      var sec = document.getElementById("m-" + m.id), det = sec && sec.querySelector("details");
-      if (!det) return;
-      det.addEventListener("toggle", function () {
-        if (det.open && sec.classList.contains("locked")) {
-          det.open = false;
-          say("Locked", "Climb rung " + (nextIndex() + 1) + " first: it opens the next one.");
-        }
-      });
-    });
-  }
-
   function paintAll() { paintHud(); paintRungs(); paintModules(); }
 
   hud = el("div", "hud");
@@ -282,6 +275,5 @@
   game.appendChild(hud);
   game.appendChild(rungs);
   document.body.appendChild(toast);
-  guardLocked();
   paintAll();
 })();
